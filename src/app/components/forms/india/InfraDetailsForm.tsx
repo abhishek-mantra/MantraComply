@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { ChevronDown, Info } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
 import { SERVICE_AVAILABILITY_OPTIONS } from "../../../config/indiaGicConfig";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../ui/hover-card";
 
 interface InfraDetailsFormProps {
   initialData?: any;
@@ -136,8 +138,79 @@ export function InfraDetailsForm({
     initialData?.deathRatesMonitoring || "Yes"
   );
 
+  // Collapsible section state
+  const SECTION_KEYS = [
+    "beds",
+    "washroomRatio",
+    "areaAndRatios",
+    "intensiveCare",
+    "emergency",
+    "services",
+    "operationTheatres",
+    "mandatory",
+    "diagnostics",
+    "otherServices",
+  ] as const;
+
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    beds: true,
+    washroomRatio: true,
+    areaAndRatios: true,
+    intensiveCare: false,
+    emergency: false,
+    services: false,
+    operationTheatres: false,
+    mandatory: false,
+    diagnostics: false,
+    otherServices: false,
+  });
+
+  const toggleSection = (key: string) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const allExpanded = SECTION_KEYS.every((k) => openSections[k]);
+  const toggleAllSections = () => {
+    const nextState = !allExpanded;
+    const updated: Record<string, boolean> = {};
+    SECTION_KEYS.forEach((k) => {
+      updated[k] = nextState;
+    });
+    setOpenSections(updated);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!yearsOfEstablishment.trim()) {
+      setOpenSections((prev) => ({ ...prev, areaAndRatios: true }));
+      alert("Please enter Years of Establishment.");
+      return;
+    }
+
+    if (!ambulanceServices || !ambulanceServiceType || !bloodBank || !pharmacyService) {
+      setOpenSections((prev) => ({ ...prev, services: true }));
+      alert("Please complete all required fields under Services.");
+      return;
+    }
+
+    if (
+      !biochemistry ||
+      !microbiology ||
+      !immunoChemistry ||
+      !imaging ||
+      !xrays ||
+      !mri ||
+      !usg ||
+      !pet ||
+      !ct ||
+      !echo
+    ) {
+      setOpenSections((prev) => ({ ...prev, diagnostics: true }));
+      alert("Please complete all required fields under Diagnostics.");
+      return;
+    }
+
     onNext({
       bedsGeneralWards,
       bedsSemiPrivate,
@@ -244,68 +317,150 @@ export function InfraDetailsForm({
     </div>
   );
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Number of Beds */}
-      <div>
-        <div className="flex items-center justify-between mb-1">
-          <h3 className="text-sm font-semibold text-gray-900">
-            Number of Beds <span className="text-red-500">*</span>
-          </h3>
-        </div>
-        <p className="text-xs text-red-600 font-medium mb-3">
-          Disclaimer: Classification is based solely on the number of beds in each room/ward.
-        </p>
+  const renderInfoButton = (content: React.ReactNode, ariaLabel: string) => (
+    <HoverCard openDelay={100} closeDelay={150}>
+      <HoverCardTrigger asChild>
+        <button
+          type="button"
+          aria-label={ariaLabel}
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-50 text-[#1976D2] hover:bg-blue-100 border border-blue-200 transition-colors focus:outline-none focus:ring-2 focus:ring-[#2196F3]"
+        >
+          <Info className="w-3.5 h-3.5" />
+        </button>
+      </HoverCardTrigger>
+      <HoverCardContent
+        side="top"
+        sideOffset={8}
+        className="w-80 bg-white text-gray-700 border border-gray-200 border-l-4 border-l-[#2196F3] p-3.5 rounded-xl shadow-lg text-xs leading-relaxed text-left"
+      >
+        {content}
+      </HoverCardContent>
+    </HoverCard>
+  );
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          <div>
-            <label className={labelClass}>General Wards</label>
-            <input
-              type="number"
-              min="0"
-              value={bedsGeneralWards}
-              onChange={(e) => setBedsGeneralWards(e.target.value)}
-              className={inputClass}
-            />
+  const renderCollapsibleSection = (
+    sectionKey: string,
+    title: string,
+    children: React.ReactNode,
+    options?: {
+      required?: boolean;
+      infoContent?: React.ReactNode;
+      infoLabel?: string;
+      subtitle?: string;
+    }
+  ) => {
+    const isOpen = !!openSections[sectionKey];
+    return (
+      <div className="border border-gray-200 rounded-2xl bg-white overflow-hidden shadow-2xs">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => toggleSection(sectionKey)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleSection(sectionKey);
+            }
+          }}
+          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 bg-gray-50/70 hover:bg-gray-100/70 transition-colors cursor-pointer select-none"
+        >
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-sm font-semibold text-gray-900">
+              {title} {options?.required !== false && <span className="text-red-500">*</span>}
+            </h3>
+            {options?.infoContent &&
+              renderInfoButton(options.infoContent, options.infoLabel || `${title} guidelines`)}
+            {options?.subtitle && (
+              <span className="text-xs text-gray-500 font-normal hidden sm:inline">
+                — {options.subtitle}
+              </span>
+            )}
           </div>
-          <div>
-            <label className={labelClass}>Semi Private Rooms</label>
-            <input
-              type="number"
-              min="0"
-              value={bedsSemiPrivate}
-              onChange={(e) => setBedsSemiPrivate(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>Private Rooms</label>
-            <input
-              type="number"
-              min="0"
-              value={bedsPrivateRooms}
-              onChange={(e) => setBedsPrivateRooms(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>Suites</label>
-            <input
-              type="number"
-              min="0"
-              value={bedsSuites}
-              onChange={(e) => setBedsSuites(e.target.value)}
-              className={inputClass}
-            />
-          </div>
+          <ChevronDown
+            className={`w-4 h-4 text-gray-500 shrink-0 transition-transform duration-200 ${
+              isOpen ? "rotate-180" : ""
+            }`}
+          />
         </div>
+        {isOpen && <div className="p-4 border-t border-gray-100">{children}</div>}
+      </div>
+    );
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-gray-500">
+          Hover over the <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-50 text-[#1976D2] border border-blue-200 text-[10px] font-bold align-middle">i</span> icons to view formatting &amp; measurement guidelines.
+        </p>
+        <button
+          type="button"
+          onClick={toggleAllSections}
+          className="text-xs font-semibold text-[#1976D2] hover:text-[#1565C0] px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100/70 border border-blue-200 transition-colors shrink-0"
+        >
+          {allExpanded ? "Collapse All" : "Expand All"}
+        </button>
       </div>
 
+      {/* Number of Beds */}
+      {renderCollapsibleSection(
+        "beds",
+        "Number of Beds",
+        <>
+          <p className="text-xs text-red-600 font-medium mb-3">
+            Disclaimer: Classification is based solely on the number of beds in each room/ward.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label className={labelClass}>General Wards</label>
+              <input
+                type="number"
+                min="0"
+                value={bedsGeneralWards}
+                onChange={(e) => setBedsGeneralWards(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>Semi Private Rooms</label>
+              <input
+                type="number"
+                min="0"
+                value={bedsSemiPrivate}
+                onChange={(e) => setBedsSemiPrivate(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>Private Rooms</label>
+              <input
+                type="number"
+                min="0"
+                value={bedsPrivateRooms}
+                onChange={(e) => setBedsPrivateRooms(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>Suites</label>
+              <input
+                type="number"
+                min="0"
+                value={bedsSuites}
+                onChange={(e) => setBedsSuites(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </div>
+        </>
+      )}
+
       {/* Bed to Washroom Ratio */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Bed to Washroom Ratio <span className="text-red-500">*</span>
-        </h3>
+      {renderCollapsibleSection(
+        "washroomRatio",
+        "Bed to Washroom Ratio",
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className={labelClass}>
@@ -346,134 +501,148 @@ export function InfraDetailsForm({
               className={inputClass}
             />
           </div>
-        </div>
-
-        {/* Format Guidelines Box */}
-        <div className="mt-2.5 p-3.5 bg-gray-50 border-l-4 border-[#2196F3] rounded-r-xl text-xs text-gray-600 space-y-1">
-          <div className="font-semibold text-gray-800">Format Guidelines:</div>
-          <ul className="list-disc list-inside space-y-0.5 pl-1">
-            <li>Ratio format: Enter as "4:1" (4 beds per 1 washroom)</li>
-            <li>Decimal format: Enter as "4.0" or "4" (beds per washroom)</li>
-            <li>Examples: "4:1", "6:2", "8", "4.5"</li>
-          </ul>
-        </div>
-      </div>
+        </div>,
+        {
+          infoLabel: "Bed to Washroom Ratio Format Guidelines",
+          infoContent: (
+            <div className="space-y-1">
+              <div className="font-semibold text-gray-900">Format Guidelines:</div>
+              <ul className="list-disc list-inside space-y-0.5">
+                <li>Ratio format: Enter as "4:1" (4 beds per 1 washroom)</li>
+                <li>Decimal format: Enter as "4.0" or "4" (beds per washroom)</li>
+                <li>Examples: "4:1", "6:2", "8", "4.5"</li>
+              </ul>
+            </div>
+          ),
+        }
+      )}
 
       {/* Area per bed & Ratios */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Area per bed <span className="text-red-500">*</span>
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {renderCollapsibleSection(
+        "areaAndRatios",
+        "Area per bed & Staff Ratios",
+        <div className="space-y-4">
           <div>
-            <label className={labelClass}>
-              For Semi Private Rooms <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. 6.5"
-              value={areaSemiPrivate}
-              onChange={(e) => setAreaSemiPrivate(e.target.value)}
-              className={inputClass}
-            />
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                Area per bed (sq.m)
+              </span>
+              {renderInfoButton(
+                <div className="space-y-1">
+                  <div className="font-semibold text-gray-900">Area Measurement Guidelines:</div>
+                  <ul className="list-disc list-inside space-y-0.5">
+                    <li>Unit: Enter area in square meters (sq.m)</li>
+                    <li>Format: Decimal numbers allowed (e.g., 6.5, 10.2, 8)</li>
+                    <li>Examples: "6.5" for 6.5 sq.m, "10" for 10 sq.m, "12.75" for 12.75 sq.m</li>
+                    <li>Note: Must be positive numbers only</li>
+                  </ul>
+                </div>,
+                "Area Measurement Guidelines"
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className={labelClass}>
+                  For Semi Private Rooms <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 6.5"
+                  value={areaSemiPrivate}
+                  onChange={(e) => setAreaSemiPrivate(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>
+                  For General Wards <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 6.0"
+                  value={areaGeneral}
+                  onChange={(e) => setAreaGeneral(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>
+                  For Private Rooms <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 10.0"
+                  value={areaPrivate}
+                  onChange={(e) => setAreaPrivate(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
           </div>
-          <div>
-            <label className={labelClass}>
-              For General Wards <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. 6.0"
-              value={areaGeneral}
-              onChange={(e) => setAreaGeneral(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>
-              For Private Rooms <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. 10.0"
-              value={areaPrivate}
-              onChange={(e) => setAreaPrivate(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-          <div>
-            <label className={labelClass}>
-              Years of Establishment <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. 2020"
-              value={yearsOfEstablishment}
-              onChange={(e) => setYearsOfEstablishment(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>
-              Dr. Bed Ratio <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. 1:4"
-              value={drBedRatio}
-              onChange={(e) => setDrBedRatio(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>
-              Nurse Bed Ratio <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. 4:1"
-              value={nurseBedRatio}
-              onChange={(e) => setNurseBedRatio(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        {/* Guidelines for Area and Establishment */}
-        <div className="mt-2.5 p-3.5 bg-gray-50 border-l-4 border-[#2196F3] rounded-r-xl text-xs text-gray-600 space-y-2">
-          <div>
-            <span className="font-semibold text-gray-800">Years of Establishment Guidelines:</span>
-            <p className="mt-0.5">
-              Enter the year from when the hospital has been operating under its current
-              name/ownership (do not include any previous names or ownership periods).
-            </p>
-          </div>
-          <div>
-            <span className="font-semibold text-gray-800">Area Measurement Guidelines:</span>
-            <ul className="list-disc list-inside mt-0.5 space-y-0.5 pl-1">
-              <li>Unit: Enter area in square meters (sq.m)</li>
-              <li>Format: Decimal numbers allowed (e.g., 6.5, 10.2, 8)</li>
-              <li>Examples: "6.5" for 6.5 sq.m, "10" for 10 sq.m, "12.75" for 12.75 sq.m</li>
-              <li>Note: Must be positive numbers only</li>
-            </ul>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="flex items-center gap-1.5 text-sm font-medium text-gray-900 mb-1.5">
+                <span>
+                  Years of Establishment <span className="text-red-500">*</span>
+                </span>
+                {renderInfoButton(
+                  <div className="space-y-1">
+                    <div className="font-semibold text-gray-900">Years of Establishment Guidelines:</div>
+                    <p>
+                      Enter the year from when the hospital has been operating under its current
+                      name/ownership (do not include any previous names or ownership periods).
+                    </p>
+                  </div>,
+                  "Years of Establishment Guidelines"
+                )}
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. 2020"
+                value={yearsOfEstablishment}
+                onChange={(e) => setYearsOfEstablishment(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>
+                Dr. Bed Ratio <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. 1:4"
+                value={drBedRatio}
+                onChange={(e) => setDrBedRatio(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>
+                Nurse Bed Ratio <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. 4:1"
+                value={nurseBedRatio}
+                onChange={(e) => setNurseBedRatio(e.target.value)}
+                className={inputClass}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Intensive Care Beds */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Intensive Care Beds <span className="text-red-500">*</span>
-        </h3>
+      {renderCollapsibleSection(
+        "intensiveCare",
+        "Intensive Care Beds",
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           {[
             { label: "ICU Beds*", val: icuBeds, set: setIcuBeds },
@@ -496,27 +665,30 @@ export function InfraDetailsForm({
               />
             </div>
           ))}
-        </div>
-
-        <div className="mt-2.5 p-3.5 bg-gray-50 border-l-4 border-[#2196F3] rounded-r-xl text-xs text-gray-600 space-y-1">
-          <div className="font-semibold text-gray-800">Intensive Care Bed Types:</div>
-          <p className="leading-relaxed">
-            ICU: Intensive Care Unit beds; ICCU: Intensive Cardiac Care Unit beds; NICU: Neonatal
-            Intensive Care Unit beds; PICU: Pediatric Intensive Care Unit beds; Isolation: Beds for
-            isolation of patients; Burn Unit: Specialized beds for burn patients; HDU: High
-            Dependency Unit beds.
-          </p>
-          <p className="font-semibold text-gray-800 pt-1">
-            Note: Enter 0 if you don't have that particular type of intensive care bed
-          </p>
-        </div>
-      </div>
+        </div>,
+        {
+          infoLabel: "Intensive Care Bed Types",
+          infoContent: (
+            <div className="space-y-1.5">
+              <div className="font-semibold text-gray-900">Intensive Care Bed Types:</div>
+              <p>
+                ICU: Intensive Care Unit beds; ICCU: Intensive Cardiac Care Unit beds; NICU:
+                Neonatal Intensive Care Unit beds; PICU: Pediatric Intensive Care Unit beds;
+                Isolation: Beds for isolation of patients; Burn Unit: Specialized beds for burn
+                patients; HDU: High Dependency Unit beds.
+              </p>
+              <p className="font-semibold text-gray-900 pt-0.5">
+                Note: Enter 0 if you don't have that particular type of intensive care bed.
+              </p>
+            </div>
+          ),
+        }
+      )}
 
       {/* Emergency Infrastructure */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Emergency Infrastructure <span className="text-red-500">*</span>
-        </h3>
+      {renderCollapsibleSection(
+        "emergency",
+        "Emergency Infrastructure",
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
           <div>
             <label className={labelClass}>
@@ -548,13 +720,12 @@ export function InfraDetailsForm({
           {renderYesNoRadio("Piped Gas (Central Oxygen & Suction)", pipedGas, setPipedGas)}
           {renderYesNoRadio("Fire Safety", fireSafety, setFireSafety)}
         </div>
-      </div>
+      )}
 
       {/* Services Dropdowns */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Services <span className="text-red-500">*</span>
-        </h3>
+      {renderCollapsibleSection(
+        "services",
+        "Services",
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div>
             <label className={labelClass}>
@@ -629,13 +800,12 @@ export function InfraDetailsForm({
             </select>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Operation Theatres */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Operation Theatres <span className="text-red-500">*</span>
-        </h3>
+      {renderCollapsibleSection(
+        "operationTheatres",
+        "Operation Theatres",
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
           {[
             { label: "Modular OT*", val: modularOt, set: setModularOt },
@@ -665,13 +835,12 @@ export function InfraDetailsForm({
             </div>
           ))}
         </div>
-      </div>
+      )}
 
       {/* Mandatory Requirements */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Mandatory Requirements <span className="text-red-500">*</span>
-        </h3>
+      {renderCollapsibleSection(
+        "mandatory",
+        "Mandatory Requirements",
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           {renderYesNoRadio("Legal Statutes Compliance", legalStatutesCompliance, setLegalStatutesCompliance)}
           {renderYesNoRadio("Registration with IT Tax Dept", itTaxDeptRegistration, setItTaxDeptRegistration)}
@@ -681,17 +850,16 @@ export function InfraDetailsForm({
             "Lift / Ramp Facility (For Multi-storey building)",
             liftRampFacility,
             setLiftRampFacility,
-            false // No asterisk in spec
+            false
           )}
           {renderYesNoRadio("Legal Record Maintenance", legalRecordMaintenance, setLegalRecordMaintenance)}
         </div>
-      </div>
+      )}
 
       {/* Diagnostics */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Diagnostics <span className="text-red-500">*</span>
-        </h3>
+      {renderCollapsibleSection(
+        "diagnostics",
+        "Diagnostics",
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
           {[
             { label: "Biochemistry*", val: biochemistry, set: setBiochemistry, ph: "Biochemistry" },
@@ -723,13 +891,12 @@ export function InfraDetailsForm({
             </div>
           ))}
         </div>
-      </div>
+      )}
 
       {/* Other Services */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">
-          Other Services <span className="text-red-500">*</span>
-        </h3>
+      {renderCollapsibleSection(
+        "otherServices",
+        "Other Services",
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
           {renderYesNoRadio("Mortuary Services", mortuaryServices, setMortuaryServices)}
           {renderYesNoRadio("CSSD", cssd, setCssd)}
@@ -737,7 +904,7 @@ export function InfraDetailsForm({
           {renderYesNoRadio("Monitoring of Infection Rates", infectionRatesMonitoring, setInfectionRatesMonitoring)}
           {renderYesNoRadio("Monitoring of Death Rates", deathRatesMonitoring, setDeathRatesMonitoring)}
         </div>
-      </div>
+      )}
 
       <IndiaFormButtons onBack={onBack} isFirstStep={isFirstStep} submitText="Save and Continue" />
     </form>

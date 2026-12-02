@@ -514,38 +514,23 @@ export function GeneralInformationForm({
           />
         </div>
 
-        {/* Provider Category & Provider Stream */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        {/* Provider Category, Provider Stream & Nature of Ownership */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           {/* Provider Category */}
           <div>
             <label className={labelClass}>
               Provider Category <span className="text-red-500">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-3 mt-1.5">
-              {(["Hospital", "Day Care"] as const).map((cat) => {
-                const isSelected = providerCategory === cat;
-                return (
-                  <div
-                    key={cat}
-                    onClick={() => setProviderCategory(cat)}
-                    className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-[#2196F3] bg-blue-50/50 text-gray-900 shadow-2xs"
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50/50"
-                    }`}
-                  >
-                    <div
-                      className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                        isSelected ? "border-[#2196F3] bg-[#2196F3]" : "border-gray-300 bg-white"
-                      }`}
-                    >
-                      {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                    </div>
-                    <span className="text-sm font-semibold">{cat}</span>
-                  </div>
-                );
-              })}
-            </div>
+            <select
+              required
+              value={providerCategory}
+              onChange={(e) => setProviderCategory(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">Select Provider Category</option>
+              <option value="Hospital">Hospital</option>
+              <option value="Day Care">Day Care</option>
+            </select>
           </div>
 
           {/* Provider Stream */}
@@ -553,56 +538,37 @@ export function GeneralInformationForm({
             <label className={labelClass}>
               Provider Stream <span className="text-red-500">*</span>
             </label>
-            <div className="grid grid-cols-3 gap-2 mt-1.5">
-              {(["Allopathy", "Ayush", "Allopathy and Ayush"] as const).map((stream) => {
-                const isSelected = providerStream === stream;
-                return (
-                  <div
-                    key={stream}
-                    onClick={() => setProviderStream(stream)}
-                    className={`flex items-center gap-2 p-2.5 rounded-xl border transition-all cursor-pointer text-center justify-center ${
-                      isSelected
-                        ? "border-[#2196F3] bg-blue-50/50 text-gray-900 shadow-2xs font-medium"
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50/50"
-                    }`}
-                  >
-                    <span className="text-xs leading-tight">{stream}</span>
-                  </div>
-                );
-              })}
-            </div>
+            <select
+              required
+              value={providerStream}
+              onChange={(e) => setProviderStream(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">Select Provider Stream</option>
+              <option value="Allopathy">Allopathy</option>
+              <option value="Ayush">Ayush</option>
+              <option value="Allopathy and Ayush">Allopathy and Ayush</option>
+            </select>
           </div>
-        </div>
 
-        {/* Nature of Ownership */}
-        <div className="pt-2">
-          <label className={labelClass}>
-            Nature of Ownership of the Hospital <span className="text-red-500">*</span>
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-1.5">
-            {OWNERSHIP_TYPES.map((type) => {
-              const isSelected = natureOfOwnership === type;
-              return (
-                <div
-                  key={type}
-                  onClick={() => setNatureOfOwnership(type)}
-                  className={`flex items-center gap-2.5 p-3 rounded-xl border transition-all cursor-pointer ${
-                    isSelected
-                      ? "border-[#2196F3] bg-blue-50/50 text-gray-900 shadow-2xs"
-                      : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50/50"
-                  }`}
-                >
-                  <div
-                    className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                      isSelected ? "border-[#2196F3] bg-[#2196F3]" : "border-gray-300 bg-white"
-                    }`}
-                  >
-                    {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                  </div>
-                  <span className="text-xs sm:text-sm font-medium leading-snug">{type}</span>
-                </div>
-              );
-            })}
+          {/* Nature of Ownership */}
+          <div>
+            <label className={labelClass}>
+              Nature of Ownership of the Hospital <span className="text-red-500">*</span>
+            </label>
+            <select
+              required
+              value={natureOfOwnership}
+              onChange={(e) => setNatureOfOwnership(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">Select Nature of Ownership</option>
+              {OWNERSHIP_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </div>
