@@ -124,7 +124,7 @@ export function DocumentationForm({
       ? REMAINING_MANDATORY_DOCUMENTS
       : MANDATORY_DOCUMENTS;
 
-  const showInsurerEmpanelment = mode === "initial" || mode === "all";
+  const showInsurerEmpanelment = mode === "additional" || mode === "all";
   const showOptionalDocs = mode === "additional" || mode === "all";
 
   const handleSubmit = (e: React.FormEvent) => {
