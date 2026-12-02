@@ -13,36 +13,30 @@ import { STEP_SAVE_MESSAGES } from "../config/indiaGicConfig";
 
 const DRAFT_STORAGE_KEY = "mantra_india_gic_empanelment_draft";
 
-const InitialDocumentationForm = (props: any) => (
-  <DocumentationForm {...props} mode="initial" />
-);
-
 const AdditionalDocumentationForm = (props: any) => (
   <DocumentationForm {...props} mode="additional" />
 );
 
 const STEP_HELP_LINKS: Record<number, { slug: string; label: string }> = {
-  0: { slug: "india-mandatory-documents-checklist", label: "Initial documents guide" },
-  1: { slug: "how-to-apply-for-rohini-id", label: "ROHINI ID & registration guide" },
-  2: { slug: "india-staff-quality-and-contacts-guide", label: "Specialties & eligibility guide" },
-  3: { slug: "india-infrastructure-ratios-and-bed-norms", label: "Bed ratios & area guidelines" },
-  4: { slug: "india-staff-quality-and-contacts-guide", label: "Staffing & quality guide" },
-  5: { slug: "india-staff-quality-and-contacts-guide", label: "Contact roles & bank guide" },
-  6: { slug: "india-gic-proposed-rates-and-packages", label: "L1–L4 & proposed rates guide" },
-  7: { slug: "india-mandatory-documents-checklist", label: "Supporting documents checklist" },
-  8: { slug: "india-infrastructure-images-guide", label: "Infrastructure photo guide" },
+  0: { slug: "how-to-apply-for-rohini-id", label: "ROHINI ID & registration guide" },
+  1: { slug: "india-staff-quality-and-contacts-guide", label: "Specialties & eligibility guide" },
+  2: { slug: "india-infrastructure-ratios-and-bed-norms", label: "Bed ratios & area guidelines" },
+  3: { slug: "india-staff-quality-and-contacts-guide", label: "Staffing & quality guide" },
+  4: { slug: "india-staff-quality-and-contacts-guide", label: "Contact roles & bank guide" },
+  5: { slug: "india-gic-proposed-rates-and-packages", label: "L1–L4 & proposed rates guide" },
+  6: { slug: "india-mandatory-documents-checklist", label: "Documentation checklist" },
+  7: { slug: "india-infrastructure-images-guide", label: "Infrastructure photo guide" },
 };
 
 export const INDIA_GIC_STEPS = [
-  { id: 1, name: "Documentation", component: InitialDocumentationForm },
-  { id: 2, name: "General Information", component: GeneralInformationForm },
-  { id: 3, name: "Provider Information", component: SpecialtiesOfferedForm },
-  { id: 4, name: "Infra Details", component: InfraDetailsForm },
-  { id: 5, name: "Staff & Quality", component: StaffQualityForm },
-  { id: 6, name: "Hospital Contact Details", component: HospitalContactDetailsForm },
-  { id: 7, name: "Proposed Rates", component: ProposedRatesForm },
-  { id: 8, name: "Supporting Documents", component: AdditionalDocumentationForm },
-  { id: 9, name: "Infrastructure Images", component: InfrastructureImagesForm },
+  { id: 1, name: "General Information", component: GeneralInformationForm },
+  { id: 2, name: "Provider Information", component: SpecialtiesOfferedForm },
+  { id: 3, name: "Infra Details", component: InfraDetailsForm },
+  { id: 4, name: "Staff & Quality", component: StaffQualityForm },
+  { id: 5, name: "Hospital Contact Details", component: HospitalContactDetailsForm },
+  { id: 6, name: "Proposed Rates", component: ProposedRatesForm },
+  { id: 7, name: "Documentation", component: AdditionalDocumentationForm },
+  { id: 8, name: "Infrastructure Images", component: InfrastructureImagesForm },
 ];
 
 interface IndiaCredentialingWizardProps {

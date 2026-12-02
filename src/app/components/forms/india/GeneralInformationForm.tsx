@@ -10,6 +10,8 @@ import {
   Search,
   CheckCircle2,
   ExternalLink,
+  Upload,
+  X,
 } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
 import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
@@ -19,6 +21,7 @@ import {
   OWNERSHIP_TYPES,
   NABH_ACCREDITATION_TYPES,
   ASPIRATIONAL_DISTRICTS,
+  INITIAL_MANDATORY_DOCUMENTS,
   type AspirationalDistrict,
 } from "../../../config/indiaGicConfig";
 
@@ -157,8 +160,23 @@ export function GeneralInformationForm({
     `${d.district} ${d.state}`.toLowerCase().includes(districtSearch.toLowerCase())
   );
 
+  const [coreDocuments, setCoreDocuments] = useState<
+    Record<string, { fileName: string; file?: File }>
+  >(initialData?.coreDocuments || {});
+  const [missingCoreDocs, setMissingCoreDocs] = useState<string[]>([]);
+
+  const handleCoreDocUpload = (doc: string, file: File | undefined) => {
+    if (!file) return;
+    setCoreDocuments((prev) => ({
+      ...prev,
+      [doc]: { fileName: file.name, file },
+    }));
+    setMissingCoreDocs((prev) => prev.filter((d) => d !== doc));
+  };
+
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     rohini: true,
+    coreDocs: true,
     profile: true,
     location: false,
     licensing: false,
@@ -169,6 +187,7 @@ export function GeneralInformationForm({
 
   const SECTION_KEYS = [
     "rohini",
+    "coreDocs",
     "profile",
     "location",
     "licensing",
@@ -210,6 +229,19 @@ export function GeneralInformationForm({
     }
     if (gicAccountExists === "Yes" && !gicRegisteredEmail.trim()) {
       openAndAlert("rohini", "Please provide the Email ID registered on GIC.");
+      return;
+    }
+
+    // Core documents validation
+    const missingDocs = INITIAL_MANDATORY_DOCUMENTS.filter(
+      (doc) => !coreDocuments[doc]?.fileName
+    );
+    if (missingDocs.length > 0) {
+      setMissingCoreDocs(missingDocs);
+      openAndAlert(
+        "coreDocs",
+        `Please upload all 3 core hospital documents: ${missingDocs.join(", ")}.`
+      );
       return;
     }
 
@@ -370,6 +402,7 @@ export function GeneralInformationForm({
       contactEmail,
       latitude,
       longitude,
+      coreDocuments,
     });
   };
 
@@ -521,6 +554,96 @@ export function GeneralInformationForm({
             />
           </div>
         )}
+          </div>
+        )}
+      </div>
+
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* Core Hospital Documents                                      */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs">
+        {renderSectionHeader(
+          "coreDocs",
+          <FileText className="w-4 h-4 text-[#2196F3]" />,
+          "Core Hospital Documents",
+          "Upload Hospital Registration Certificate, PAN Card Copy, and Cancelled Cheque"
+        )}
+        {openSections.coreDocs && (
+          <div className="p-5 border-t border-gray-100 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-gray-500">
+                Remaining statutory &amp; optional documents will be collected in the Documentation step after Proposed Rates.
+              </p>
+              <ContextualHelpLink
+                slug="india-mandatory-documents-checklist"
+                label="Documents checklist"
+                className="mt-0!"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {INITIAL_MANDATORY_DOCUMENTS.map((doc) => {
+                const uploaded = coreDocuments[doc];
+                const isMissing = missingCoreDocs.includes(doc);
+                return (
+                  <div
+                    key={doc}
+                    className={`p-3.5 border rounded-xl flex flex-col justify-between gap-3 transition-all ${
+                      isMissing
+                        ? "border-red-300 bg-red-50/30"
+                        : uploaded?.fileName
+                        ? "border-emerald-200 bg-emerald-50/20"
+                        : "border-gray-200 bg-gray-50/40 hover:border-gray-300"
+                    }`}
+                  >
+                    <div>
+                      <div className="text-xs sm:text-sm font-semibold text-gray-900">
+                        {doc} <span className="text-red-500">*</span>
+                      </div>
+                      {uploaded?.fileName ? (
+                        <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-medium mt-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{uploaded.fileName}</span>
+                        </div>
+                      ) : (
+                        <div className="text-[11px] text-gray-400 mt-1">
+                          PDF, JPG, PNG up to 5MB
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <label className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 cursor-pointer transition-colors shadow-2xs">
+                        <Upload className="w-3.5 h-3.5 text-gray-500" />
+                        <span>{uploaded?.fileName ? "Change" : "Upload"}</span>
+                        <input
+                          type="file"
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          onChange={(e) => handleCoreDocUpload(doc, e.target.files?.[0])}
+                          className="hidden"
+                        />
+                      </label>
+                      {uploaded?.fileName && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCoreDocuments((prev) => {
+                              const next = { ...prev };
+                              delete next[doc];
+                              return next;
+                            });
+                          }}
+                          className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50"
+                          title="Remove file"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

@@ -352,8 +352,7 @@ export const INFRASTRUCTURE_IMAGE_SLOTS: ImageSlotConfig[] = [
 ];
 
 export const STEP_SAVE_MESSAGES = [
-  "Initial documents saved successfully!",
-  "General information saved successfully!",
+  "General information & core documents saved successfully!",
   "Provider information saved successfully!",
   "Infrastructure information saved successfully!",
   "Staff & quality information saved successfully!",
