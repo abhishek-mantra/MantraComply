@@ -5,6 +5,8 @@ import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 import {
   INSURANCE_COMPANIES,
   MANDATORY_DOCUMENTS,
+  INITIAL_MANDATORY_DOCUMENTS,
+  REMAINING_MANDATORY_DOCUMENTS,
   OPTIONAL_DOCUMENTS,
 } from "../../../config/indiaGicConfig";
 
@@ -13,6 +15,7 @@ interface DocumentationFormProps {
   onNext: (data: any) => void;
   onBack?: () => void;
   isFirstStep?: boolean;
+  mode?: "initial" | "additional" | "all";
 }
 
 interface InsurerFileEntry {
@@ -26,6 +29,7 @@ export function DocumentationForm({
   onNext,
   onBack,
   isFirstStep = false,
+  mode = "all",
 }: DocumentationFormProps) {
   // Empaneled with any insurance company?
   const [empaneledWithInsurance, setEmpaneledWithInsurance] = useState<"Yes" | "No" | "">(
@@ -113,17 +117,27 @@ export function DocumentationForm({
     }));
   };
 
+  const mandatoryDocsForMode: readonly string[] =
+    mode === "initial"
+      ? INITIAL_MANDATORY_DOCUMENTS
+      : mode === "additional"
+      ? REMAINING_MANDATORY_DOCUMENTS
+      : MANDATORY_DOCUMENTS;
+
+  const showInsurerEmpanelment = mode === "initial" || mode === "all";
+  const showOptionalDocs = mode === "additional" || mode === "all";
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!empaneledWithInsurance) {
+    if (showInsurerEmpanelment && !empaneledWithInsurance) {
       alert("Please specify if you are previously or currently empaneled with any Insurance company.");
       return;
     }
 
-    // Validate mandatory documents: all 11 mandatory documents must be uploaded
+    // Validate mandatory documents for current mode
     const missing: string[] = [];
-    MANDATORY_DOCUMENTS.forEach((doc) => {
+    mandatoryDocsForMode.forEach((doc) => {
       if (!mandatoryFiles[doc]?.fileName) {
         missing.push(doc);
       }
@@ -154,6 +168,7 @@ export function DocumentationForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* Empaneled With Insurance Question */}
+      {showInsurerEmpanelment && (
       <div className="p-5 bg-[#E3F2FD]/40 border border-[#90CAF9] rounded-2xl space-y-4">
         <div>
           <label className="block text-sm font-semibold text-gray-900 mb-2">
@@ -292,12 +307,18 @@ export function DocumentationForm({
           </div>
         )}
       </div>
+      )}
 
       {/* Mandatory Documents */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <h3 className="text-base font-semibold text-gray-900">
-            Mandatory Documents <span className="text-red-500">*</span>
+            {mode === "initial"
+              ? "Core Hospital Documents"
+              : mode === "additional"
+              ? "Remaining Mandatory Documents"
+              : "Mandatory Documents"}{" "}
+            <span className="text-red-500">*</span>
           </h3>
           <ContextualHelpLink
             slug="india-mandatory-documents-checklist"
@@ -306,11 +327,13 @@ export function DocumentationForm({
           />
         </div>
         <p className="text-xs text-gray-500 mb-4">
-          All documents in this section are required for verification and compliance.
+          {mode === "initial"
+            ? "Upload these 3 core hospital documents to begin. Remaining statutory & optional documents will be collected after Proposed Rates."
+            : "All documents in this section are required for verification and compliance."}
         </p>
 
         <div className="space-y-3">
-          {MANDATORY_DOCUMENTS.map((doc) => {
+          {mandatoryDocsForMode.map((doc) => {
             const uploaded = mandatoryFiles[doc];
             const isMissing = missingMandatoryDocs.includes(doc);
 
@@ -379,6 +402,7 @@ export function DocumentationForm({
       </div>
 
       {/* Optional Documents */}
+      {showOptionalDocs && (
       <div>
         <h3 className="text-base font-semibold text-gray-900 mb-1">
           Optional Documents (as per facility requirements)
@@ -447,6 +471,7 @@ export function DocumentationForm({
           })}
         </div>
       </div>
+      )}
 
       <IndiaFormButtons onBack={onBack} isFirstStep={isFirstStep} submitText="Save and Continue" />
     </form>

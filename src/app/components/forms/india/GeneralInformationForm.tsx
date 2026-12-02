@@ -157,104 +157,171 @@ export function GeneralInformationForm({
     `${d.district} ${d.state}`.toLowerCase().includes(districtSearch.toLowerCase())
   );
 
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    rohini: true,
+    profile: true,
+    location: false,
+    licensing: false,
+    compliances: false,
+    accreditations: false,
+    contact: false,
+  });
+
+  const SECTION_KEYS = [
+    "rohini",
+    "profile",
+    "location",
+    "licensing",
+    "compliances",
+    "accreditations",
+    "contact",
+  ] as const;
+
+  const toggleSection = (key: string) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const allExpanded = SECTION_KEYS.every((k) => openSections[k]);
+  const toggleAllSections = () => {
+    const next = !allExpanded;
+    const updated: Record<string, boolean> = {};
+    SECTION_KEYS.forEach((k) => {
+      updated[k] = next;
+    });
+    setOpenSections(updated);
+  };
+
+  const openAndAlert = (sectionKey: string, message: string) => {
+    setOpenSections((prev) => ({ ...prev, [sectionKey]: true }));
+    alert(message);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     // Rohini validation
     if (!rohiniId.trim() || rohiniId.trim().length !== 13) {
-      alert("Please enter a valid 13-digit Rohini ID.");
+      openAndAlert("rohini", "Please enter a valid 13-digit Rohini ID.");
       return;
     }
     if (!gicAccountExists) {
-      alert("Please indicate whether a GIC account with this Rohini ID already exists.");
+      openAndAlert("rohini", "Please indicate whether a GIC account with this Rohini ID already exists.");
       return;
     }
     if (gicAccountExists === "Yes" && !gicRegisteredEmail.trim()) {
-      alert("Please provide the Email ID registered on GIC.");
+      openAndAlert("rohini", "Please provide the Email ID registered on GIC.");
       return;
     }
 
-    // Speciality validation
+    // Profile & Speciality validation
     if (specialityMode === "Single" && !singleSpecialityType) {
-      alert("Please select the Single Speciality type (ENT or Ophthalmology).");
+      openAndAlert("profile", "Please select the Single Speciality type (ENT or Ophthalmology).");
       return;
     }
-
-    // Required radio/toggle validations
+    if (!hospitalName.trim()) {
+      openAndAlert("profile", "Please enter the Hospital/Daycare Centre Name.");
+      return;
+    }
     if (!providerCategory) {
-      alert("Please select the Provider Category.");
+      openAndAlert("profile", "Please select the Provider Category.");
       return;
     }
     if (!providerStream) {
-      alert("Please select the Provider Stream.");
+      openAndAlert("profile", "Please select the Provider Stream.");
       return;
     }
     if (!natureOfOwnership) {
-      alert("Please select the Nature of Ownership.");
+      openAndAlert("profile", "Please select the Nature of Ownership.");
+      return;
+    }
+
+    // Location validation
+    if (!address1.trim() || !address2.trim() || !city.trim() || !state || !pincode.trim()) {
+      openAndAlert("location", "Please complete all required Hospital Location & Address fields.");
       return;
     }
     if (!inAspirationalDistrict) {
-      alert("Please indicate if the facility is in an Aspirational District.");
+      openAndAlert("location", "Please indicate if the facility is in an Aspirational District.");
       return;
     }
     if (inAspirationalDistrict === "Yes" && !selectedDistrict) {
-      alert("Please select the Aspirational District from the dropdown.");
+      openAndAlert("location", "Please select the Aspirational District from the dropdown.");
+      return;
+    }
+    if (!latitude.trim() || !longitude.trim()) {
+      openAndAlert("location", "Please enter Latitude and Longitude coordinates.");
+      return;
+    }
+
+    // Licensing validation
+    if (!panNumber.trim() || !regnNumber.trim() || !licensingLaw || !authorityAgency.trim()) {
+      openAndAlert("licensing", "Please complete all required Licensing & Statutory Registration fields.");
       return;
     }
     if (licensingLaw === "Others" && !otherLicensingLaw.trim()) {
-      alert("Please state the law under which your Hospital/Daycare Centre is Licensed.");
+      openAndAlert("licensing", "Please state the law under which your Hospital/Daycare Centre is Licensed.");
       return;
     }
     if (!registeredWithHfr) {
-      alert("Please indicate if the facility is registered with HFR.");
+      openAndAlert("licensing", "Please indicate if the facility is registered with HFR.");
       return;
     }
     if (registeredWithHfr === "Yes" && !hfrNumber.trim()) {
-      alert("Please provide the HFR National Identification Number.");
+      openAndAlert("licensing", "Please provide the HFR National Identification Number.");
       return;
     }
+
+    // Compliances validation
     if (!pharmacy) {
-      alert("Please specify the Pharmacy compliance status.");
+      openAndAlert("compliances", "Please specify the Pharmacy compliance status.");
       return;
     }
     if (!fireNoc) {
-      alert("Please specify Fire NOC compliance.");
+      openAndAlert("compliances", "Please specify Fire NOC compliance.");
       return;
     }
     if (!stateCertificate) {
-      alert("Please specify State level certificate compliance.");
+      openAndAlert("compliances", "Please specify State level certificate compliance.");
       return;
     }
     if (!pollutionControl) {
-      alert("Please specify Pollution Control compliance.");
+      openAndAlert("compliances", "Please specify Pollution Control compliance.");
       return;
     }
     if (!bmwManagement) {
-      alert("Please specify BMW management compliance.");
+      openAndAlert("compliances", "Please specify BMW management compliance.");
       return;
     }
     if (!govCompliance) {
-      alert("Please specify compliance with Government circulars and orders.");
+      openAndAlert("compliances", "Please specify compliance with Government circulars and orders.");
       return;
     }
+
+    // Accreditations validation
     if (!nabhAccreditation) {
-      alert("Please specify NABH accreditation status.");
+      openAndAlert("accreditations", "Please specify NABH accreditation status.");
       return;
     }
     if (nabhAccreditation === "Yes" && !nabhType) {
-      alert("Please select the NABH Accreditation Type.");
+      openAndAlert("accreditations", "Please select the NABH Accreditation Type.");
       return;
     }
     if (!jciAccreditation) {
-      alert("Please specify JCI accreditation status.");
+      openAndAlert("accreditations", "Please specify JCI accreditation status.");
       return;
     }
     if (!dailyMedicalRecords) {
-      alert("Please specify whether daily medical records are maintained.");
+      openAndAlert("accreditations", "Please specify whether daily medical records are maintained.");
       return;
     }
     if (!cashlessHelpdesk) {
-      alert("Please specify whether the hospital has a Cashless Helpdesk.");
+      openAndAlert("accreditations", "Please specify whether the hospital has a Cashless Helpdesk.");
+      return;
+    }
+
+    // Contact validation
+    if (!contactName.trim() || !contactNumber.trim() || !contactEmail.trim()) {
+      openAndAlert("contact", "Please complete all Hospital Contact Person fields.");
       return;
     }
 
@@ -310,23 +377,71 @@ export function GeneralInformationForm({
     "w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#2196F3]/20 focus:border-[#2196F3] outline-none text-sm text-gray-900 placeholder:text-gray-400 transition-all shadow-2xs";
   const labelClass = "block text-sm font-medium text-gray-800 mb-1.5";
 
+  const renderSectionHeader = (
+    sectionKey: string,
+    icon: React.ReactNode,
+    title: string,
+    subtitle: string
+  ) => {
+    const isOpen = !!openSections[sectionKey];
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => toggleSection(sectionKey)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleSection(sectionKey);
+          }
+        }}
+        className="flex items-center justify-between gap-3 px-5 py-4 bg-gray-50/70 hover:bg-gray-100/70 transition-colors cursor-pointer select-none"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1976D2] border border-blue-100 flex items-center justify-center shrink-0">
+            {icon}
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-gray-900 truncate">{title}</h3>
+            <p className="text-xs text-gray-500 truncate">{subtitle}</p>
+          </div>
+        </div>
+        <ChevronDown
+          className={`w-4 h-4 text-gray-500 shrink-0 transition-transform duration-200 ${
+            isOpen ? "rotate-180" : ""
+          }`}
+        />
+      </div>
+    );
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-gray-500">
+          Expand each section below to complete your hospital&apos;s general information.
+        </p>
+        <button
+          type="button"
+          onClick={toggleAllSections}
+          className="text-xs font-semibold text-[#1976D2] hover:text-[#1565C0] px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100/70 border border-blue-200 transition-colors shrink-0"
+        >
+          {allExpanded ? "Collapse All" : "Expand All"}
+        </button>
+      </div>
+
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 0. Rohini ID & GIC Account Verification (Requested at top)    */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 space-y-5 shadow-2xs">
-        <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1976D2] border border-blue-100 flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5 text-[#2196F3]" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">ROHINI ID & GIC Account</h3>
-            <p className="text-xs text-gray-500">
-              Registry of Hospitals in Network of Insurance (ROHINI) credentials
-            </p>
-          </div>
-        </div>
+      <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs">
+        {renderSectionHeader(
+          "rohini",
+          <FileText className="w-4 h-4 text-[#2196F3]" />,
+          "ROHINI ID & GIC Account",
+          "Registry of Hospitals in Network of Insurance (ROHINI) credentials"
+        )}
+        {openSections.rohini && (
+          <div className="p-5 border-t border-gray-100 space-y-5">
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Rohini ID - Numeric text - 13 digits */}
@@ -406,23 +521,22 @@ export function GeneralInformationForm({
             />
           </div>
         )}
+          </div>
+        )}
       </div>
 
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 1. Facility Profile & Speciality                             */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 space-y-6 shadow-2xs">
-        <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1976D2] border border-blue-100 flex items-center justify-center shrink-0">
-            <Building2 className="w-5 h-5 text-[#2196F3]" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">Hospital Profile & Speciality</h3>
-            <p className="text-xs text-gray-500">
-              Basic facility details, hospital categorization, and ownership structure
-            </p>
-          </div>
-        </div>
+      <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs">
+        {renderSectionHeader(
+          "profile",
+          <Building2 className="w-4 h-4 text-[#2196F3]" />,
+          "Hospital Profile & Speciality",
+          "Basic facility details, hospital categorization, and ownership structure"
+        )}
+        {openSections.profile && (
+          <div className="p-5 border-t border-gray-100 space-y-5">
 
         {/* Speciality Options Outside (Directly accessible without modal) */}
         <div>
@@ -589,23 +703,22 @@ export function GeneralInformationForm({
             </select>
           </div>
         </div>
+          </div>
+        )}
       </div>
 
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 2. Hospital Location & Geographic Coordinates                */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 space-y-6 shadow-2xs">
-        <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1976D2] border border-blue-100 flex items-center justify-center shrink-0">
-            <MapPin className="w-5 h-5 text-[#2196F3]" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">Hospital Location & Address</h3>
-            <p className="text-xs text-gray-500">
-              Registered physical address, district classification, and GPS coordinates
-            </p>
-          </div>
-        </div>
+      <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs">
+        {renderSectionHeader(
+          "location",
+          <MapPin className="w-4 h-4 text-[#2196F3]" />,
+          "Hospital Location & Address",
+          "Registered physical address, district classification, and GPS coordinates"
+        )}
+        {openSections.location && (
+          <div className="p-5 border-t border-gray-100 space-y-5">
 
         {/* Address Fields */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -819,25 +932,22 @@ export function GeneralInformationForm({
             </div>
           </div>
         </div>
+          </div>
+        )}
       </div>
 
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 3. Licensing & Statutory Registrations                       */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 space-y-6 shadow-2xs">
-        <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1976D2] border border-blue-100 flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5 text-[#2196F3]" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">
-              Licensing & Statutory Registrations
-            </h3>
-            <p className="text-xs text-gray-500">
-              PAN, official state registration, licensing statutes, and HFR credentials
-            </p>
-          </div>
-        </div>
+      <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs">
+        {renderSectionHeader(
+          "licensing",
+          <FileText className="w-4 h-4 text-[#2196F3]" />,
+          "Licensing & Statutory Registrations",
+          "PAN, official state registration, licensing statutes, and HFR credentials"
+        )}
+        {openSections.licensing && (
+          <div className="p-5 border-t border-gray-100 space-y-5">
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -978,363 +1088,225 @@ export function GeneralInformationForm({
             </div>
           )}
         </div>
+          </div>
+        )}
       </div>
 
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 4. Statutory Compliances & Environmental Clearances         */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 space-y-6 shadow-2xs">
-        <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1976D2] border border-blue-100 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5 text-[#2196F3]" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">
-              Statutory Compliances & Clearances
-            </h3>
-            <p className="text-xs text-gray-500">
-              Confirm valid statutory certifications, environmental clearances, and legal
-              compliances
-            </p>
-          </div>
-        </div>
-
-        {/* Structured Compliance Rows */}
-        <div className="border border-gray-200/90 rounded-2xl divide-y divide-gray-100 overflow-hidden bg-white shadow-2xs">
-          {/* Pharmacy */}
-          <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50/50 transition-colors">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                In-house Pharmacy <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">Licensed pharmacy facility within premises</p>
-            </div>
-            <div className="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No", "Not Applicable"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setPharmacy(opt)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    pharmacy === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
+      <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs">
+        {renderSectionHeader(
+          "compliances",
+          <ShieldCheck className="w-4 h-4 text-[#2196F3]" />,
+          "Statutory Compliances & Clearances",
+          "Confirm valid statutory certifications, environmental clearances, and legal compliances"
+        )}
+        {openSections.compliances && (
+          <div className="p-5 border-t border-gray-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {[
+                {
+                  label: "In-house Pharmacy",
+                  desc: "Licensed pharmacy within premises",
+                  value: pharmacy,
+                  setter: setPharmacy,
+                  options: ["Yes", "No", "Not Applicable"] as const,
+                },
+                {
+                  label: "Fire NOC",
+                  desc: "Valid fire safety clearance",
+                  value: fireNoc,
+                  setter: setFireNoc,
+                  options: ["Yes", "No"] as const,
+                },
+                {
+                  label: "State Level Certificate",
+                  desc: "DMHO / Clinical Establishment reg.",
+                  value: stateCertificate,
+                  setter: setStateCertificate,
+                  options: ["Yes", "No"] as const,
+                },
+                {
+                  label: "Pollution Control Consent",
+                  desc: "State Pollution Control Board NOC",
+                  value: pollutionControl,
+                  setter: setPollutionControl,
+                  options: ["Yes", "No"] as const,
+                },
+                {
+                  label: "BMW Management",
+                  desc: "Biomedical waste disposal tie-up",
+                  value: bmwManagement,
+                  setter: setBmwManagement,
+                  options: ["Yes", "No"] as const,
+                },
+                {
+                  label: "Govt. Circulars & Legal Compliances",
+                  desc: "Compliance with govt. circulars & orders",
+                  value: govCompliance,
+                  setter: setGovCompliance,
+                  options: ["Yes", "No"] as const,
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="p-3 rounded-xl border border-gray-200 bg-gray-50/40 flex items-center justify-between gap-2"
                 >
-                  {opt}
-                </button>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-semibold text-gray-900">
+                      {item.label} <span className="text-red-500">*</span>
+                    </div>
+                    <p className="text-[11px] text-gray-500 truncate">{item.desc}</p>
+                  </div>
+                  <div className="inline-flex p-0.5 bg-white rounded-lg border border-gray-200 shrink-0">
+                    {item.options.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => (item.setter as (v: any) => void)(opt)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+                          item.value === opt
+                            ? "bg-[#2196F3] text-white shadow-2xs"
+                            : "text-gray-600 hover:text-gray-900"
+                        }`}
+                      >
+                        {opt === "Not Applicable" ? "N/A" : opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
-
-          {/* Fire NOC */}
-          <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50/50 transition-colors">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                Fire NOC (No Objection Certificate) <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">
-                Current fire safety clearance from competent authority
-              </p>
-            </div>
-            <div className="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setFireNoc(opt)}
-                  className={`px-5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    fireNoc === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* State level certificate */}
-          <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50/50 transition-colors">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                State Level Certificate <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">
-                State health department authorization / clinical establishment certificate
-              </p>
-            </div>
-            <div className="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setStateCertificate(opt)}
-                  className={`px-5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    stateCertificate === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Pollution Control */}
-          <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50/50 transition-colors">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                Pollution Control Consent <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">
-                Consent to operate from State Pollution Control Board
-              </p>
-            </div>
-            <div className="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setPollutionControl(opt)}
-                  className={`px-5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    pollutionControl === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* BMW management */}
-          <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50/50 transition-colors">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                Biomedical Waste (BMW) Management <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">
-                Valid authorization and tie-up for biomedical waste disposal
-              </p>
-            </div>
-            <div className="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setBmwManagement(opt)}
-                  className={`px-5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    bmwManagement === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Government Compliance */}
-          <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50/50 transition-colors">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                Government Circulars & Legal Compliances <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">
-                Full compliance with all obligations laid down by Government circulars & orders
-              </p>
-            </div>
-            <div className="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setGovCompliance(opt)}
-                  className={`px-5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    govCompliance === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 5. Quality Accreditations & Hospital Services               */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 space-y-6 shadow-2xs">
-        <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1976D2] border border-blue-100 flex items-center justify-center shrink-0">
-            <Award className="w-5 h-5 text-[#2196F3]" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">
-              Accreditations & Quality Services
-            </h3>
-            <p className="text-xs text-gray-500">
-              NABH/JCI accreditation status, patient medical records, and cashless helpdesk facility
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* NABH Accreditation Card */}
-          <div className="p-4 rounded-2xl border border-gray-200 bg-gray-50/40 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-semibold text-gray-900">
-                  NABH Accreditation <span className="text-red-500">*</span>
+      <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs">
+        {renderSectionHeader(
+          "accreditations",
+          <Award className="w-4 h-4 text-[#2196F3]" />,
+          "Accreditations & Quality Services",
+          "NABH/JCI accreditation status, daily medical records, and cashless helpdesk"
+        )}
+        {openSections.accreditations && (
+          <div className="p-5 border-t border-gray-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {/* NABH Accreditation Card */}
+              <div className="p-3 rounded-xl border border-gray-200 bg-gray-50/40 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs sm:text-sm font-semibold text-gray-900">
+                      NABH Accreditation <span className="text-red-500">*</span>
+                    </div>
+                    <p className="text-[11px] text-gray-500">Accredited by NABH</p>
+                  </div>
+                  <div className="inline-flex p-0.5 bg-white rounded-lg border border-gray-200 shrink-0">
+                    {(["Yes", "No"] as const).map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => {
+                          setNabhAccreditation(opt);
+                          if (opt === "No") setNabhType("");
+                        }}
+                        className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                          nabhAccreditation === opt
+                            ? "bg-[#2196F3] text-white shadow-2xs"
+                            : "text-gray-600 hover:text-gray-900"
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <p className="text-xs text-gray-500">Accredited by NABH</p>
-              </div>
-              <div className="inline-flex p-1 bg-white rounded-xl border border-gray-200 shrink-0">
-                {(["Yes", "No"] as const).map((opt) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => {
-                      setNabhAccreditation(opt);
-                      if (opt === "No") setNabhType("");
-                    }}
-                    className={`px-4 py-1 rounded-lg text-xs font-semibold transition-all ${
-                      nabhAccreditation === opt
-                        ? "bg-[#2196F3] text-white shadow-2xs"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
+
+                {nabhAccreditation === "Yes" && (
+                  <select
+                    required
+                    value={nabhType}
+                    onChange={(e) => setNabhType(e.target.value)}
+                    className="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-medium outline-none focus:border-[#2196F3]"
                   >
-                    {opt}
-                  </button>
-                ))}
+                    <option value="">Select NABH Accreditation Type</option>
+                    {NABH_ACCREDITATION_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
-            </div>
 
-            {nabhAccreditation === "Yes" && (
-              <div className="pt-1 animate-in fade-in duration-150">
-                <label className="block text-xs font-medium text-gray-700 mb-1">
-                  NABH Accreditation Type <span className="text-red-500">*</span>
-                </label>
-                <select
-                  required
-                  value={nabhType}
-                  onChange={(e) => setNabhType(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-medium outline-none focus:border-[#2196F3]"
+              {[
+                {
+                  label: "JCI Accreditation",
+                  desc: "Joint Commission International",
+                  value: jciAccreditation,
+                  setter: setJciAccreditation,
+                },
+                {
+                  label: "Daily Medical Records",
+                  desc: "Maintenance of daily medical records",
+                  value: dailyMedicalRecords,
+                  setter: setDailyMedicalRecords,
+                },
+                {
+                  label: "Cashless Helpdesk",
+                  desc: "Dedicated desk for cashless claims",
+                  value: cashlessHelpdesk,
+                  setter: setCashlessHelpdesk,
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="p-3 rounded-xl border border-gray-200 bg-gray-50/40 flex items-center justify-between gap-2"
                 >
-                  <option value="">Select NABH Accreditation Type</option>
-                  {NABH_ACCREDITATION_TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
-
-          {/* JCI Accreditation */}
-          <div className="p-4 rounded-2xl border border-gray-200 bg-gray-50/40 flex items-center justify-between">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                JCI Accreditation <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">Joint Commission International</p>
-            </div>
-            <div className="inline-flex p-1 bg-white rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setJciAccreditation(opt)}
-                  className={`px-4 py-1 rounded-lg text-xs font-semibold transition-all ${
-                    jciAccreditation === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {opt}
-                </button>
+                  <div>
+                    <div className="text-xs sm:text-sm font-semibold text-gray-900">
+                      {item.label} <span className="text-red-500">*</span>
+                    </div>
+                    <p className="text-[11px] text-gray-500">{item.desc}</p>
+                  </div>
+                  <div className="inline-flex p-0.5 bg-white rounded-lg border border-gray-200 shrink-0">
+                    {(["Yes", "No"] as const).map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => item.setter(opt)}
+                        className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                          item.value === opt
+                            ? "bg-[#2196F3] text-white shadow-2xs"
+                            : "text-gray-600 hover:text-gray-900"
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
-
-          {/* Daily Medical Records */}
-          <div className="p-4 rounded-2xl border border-gray-200 bg-gray-50/40 flex items-center justify-between">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                Daily Medical Records <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">Maintenance of daily medical records</p>
-            </div>
-            <div className="inline-flex p-1 bg-white rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setDailyMedicalRecords(opt)}
-                  className={`px-4 py-1 rounded-lg text-xs font-semibold transition-all ${
-                    dailyMedicalRecords === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Cashless Helpdesk */}
-          <div className="p-4 rounded-2xl border border-gray-200 bg-gray-50/40 flex items-center justify-between">
-            <div>
-              <div className="text-sm font-semibold text-gray-900">
-                Cashless Helpdesk <span className="text-red-500">*</span>
-              </div>
-              <p className="text-xs text-gray-500">Dedicated desk for cashless claims</p>
-            </div>
-            <div className="inline-flex p-1 bg-white rounded-xl border border-gray-200 shrink-0">
-              {(["Yes", "No"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setCashlessHelpdesk(opt)}
-                  className={`px-4 py-1 rounded-lg text-xs font-semibold transition-all ${
-                    cashlessHelpdesk === opt
-                      ? "bg-[#2196F3] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 6. Hospital Contact Person                                  */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 space-y-6 shadow-2xs">
-        <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1976D2] border border-blue-100 flex items-center justify-center shrink-0">
-            <Phone className="w-5 h-5 text-[#2196F3]" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">Hospital Contact Person</h3>
-            <p className="text-xs text-gray-500">
-              Designated nodal officer or liaison for empanelment communications
-            </p>
-          </div>
-        </div>
+      <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs">
+        {renderSectionHeader(
+          "contact",
+          <Phone className="w-4 h-4 text-[#2196F3]" />,
+          "Hospital Contact Person",
+          "Designated nodal officer or liaison for empanelment communications"
+        )}
+        {openSections.contact && (
+          <div className="p-5 border-t border-gray-100 space-y-5">
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -1379,6 +1351,8 @@ export function GeneralInformationForm({
             className={inputClass}
           />
         </div>
+          </div>
+        )}
       </div>
 
       {/* Buttons */}

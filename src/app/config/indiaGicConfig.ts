@@ -305,6 +305,16 @@ export const MANDATORY_DOCUMENTS = [
   "FDA Licences for Inhouse Pharmacy",
 ] as const;
 
+export const INITIAL_MANDATORY_DOCUMENTS = [
+  "Hospital Registration Certificate",
+  "Hospital's Pan Card Copy",
+  "Hospital's Cancelled Cheque",
+] as const;
+
+export const REMAINING_MANDATORY_DOCUMENTS = MANDATORY_DOCUMENTS.filter(
+  (doc) => !(INITIAL_MANDATORY_DOCUMENTS as readonly string[]).includes(doc)
+);
+
 export const OPTIONAL_DOCUMENTS = [
   "GST number of the Hospital, if applicable",
   "Accreditation certificate-NABH,JCI,JACHO",
@@ -342,12 +352,13 @@ export const INFRASTRUCTURE_IMAGE_SLOTS: ImageSlotConfig[] = [
 ];
 
 export const STEP_SAVE_MESSAGES = [
-  "Documents saved successfully!",
+  "Initial documents saved successfully!",
   "General information saved successfully!",
   "Provider information saved successfully!",
   "Infrastructure information saved successfully!",
   "Staff & quality information saved successfully!",
   "Contact information saved successfully!",
   "Proposed rates saved successfully!",
+  "Supporting documents saved successfully!",
   "Infrastructure images and application submitted successfully!",
 ] as const;
