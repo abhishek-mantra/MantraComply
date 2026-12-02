@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, Check, CheckCircle2 } from "lucide-react";
+import { ContextualHelpLink } from "./shared/ContextualHelpLink";
 import { GeneralInformationForm } from "./forms/india/GeneralInformationForm";
 import { SpecialtiesOfferedForm } from "./forms/india/SpecialtiesOfferedForm";
 import { InfraDetailsForm } from "./forms/india/InfraDetailsForm";
@@ -11,6 +12,17 @@ import { InfrastructureImagesForm } from "./forms/india/InfrastructureImagesForm
 import { STEP_SAVE_MESSAGES } from "../config/indiaGicConfig";
 
 const DRAFT_STORAGE_KEY = "mantra_india_gic_empanelment_draft";
+
+const STEP_HELP_LINKS: Record<number, { slug: string; label: string }> = {
+  0: { slug: "india-mandatory-documents-checklist", label: "India documents checklist" },
+  1: { slug: "how-to-apply-for-rohini-id", label: "ROHINI ID & registration guide" },
+  2: { slug: "india-staff-quality-and-contacts-guide", label: "Specialties & eligibility guide" },
+  3: { slug: "india-infrastructure-ratios-and-bed-norms", label: "Bed ratios & area guidelines" },
+  4: { slug: "india-staff-quality-and-contacts-guide", label: "Staffing & quality guide" },
+  5: { slug: "india-staff-quality-and-contacts-guide", label: "Contact roles & bank guide" },
+  6: { slug: "india-gic-proposed-rates-and-packages", label: "L1–L4 & proposed rates guide" },
+  7: { slug: "india-infrastructure-images-guide", label: "Infrastructure photo guide" },
+};
 
 export const INDIA_GIC_STEPS = [
   { id: 1, name: "Documentation", component: DocumentationForm },
@@ -221,10 +233,19 @@ export function IndiaCredentialingWizard({
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200/80">
             {/* Step Header */}
             <div className="mb-6 pb-4 border-b border-gray-100">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xl font-bold text-gray-900">
-                  {INDIA_GIC_STEPS[currentStep].name}
-                </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="text-xl font-bold text-gray-900">
+                    {INDIA_GIC_STEPS[currentStep].name}
+                  </h2>
+                  {STEP_HELP_LINKS[currentStep] && (
+                    <ContextualHelpLink
+                      slug={STEP_HELP_LINKS[currentStep].slug}
+                      label={STEP_HELP_LINKS[currentStep].label}
+                      className="mt-0!"
+                    />
+                  )}
+                </div>
                 <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
                   Step {currentStep + 1} of {INDIA_GIC_STEPS.length}
                 </span>

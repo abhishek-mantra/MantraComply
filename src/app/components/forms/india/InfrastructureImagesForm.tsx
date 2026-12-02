@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { UploadCloud, CheckCircle2, X } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
+import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 import { INFRASTRUCTURE_IMAGE_SLOTS } from "../../../config/indiaGicConfig";
 
 interface InfrastructureImagesFormProps {
@@ -86,9 +87,16 @@ export function InfrastructureImagesForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <h3 className="text-base font-semibold text-gray-900 mb-1">
-          Hospital Infrastructure Images
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <h3 className="text-base font-semibold text-gray-900">
+            Hospital Infrastructure Images
+          </h3>
+          <ContextualHelpLink
+            slug="india-infrastructure-images-guide"
+            label="Required photos & quality checklist"
+            className="mt-0!"
+          />
+        </div>
         <p className="text-xs text-gray-500">
           Please upload clear images of your hospital infrastructure. These images help us better
           understand your facility.

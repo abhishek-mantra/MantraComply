@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
+import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 
 interface StaffQualityFormProps {
   initialData?: any;
@@ -89,9 +90,16 @@ export function StaffQualityForm({
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Full Time Doctors */}
       <div>
-        <h4 className={sectionTitleClass}>
-          Full Time Doctors on the Rolls of the Hospital/Daycare Centre
-        </h4>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2 mb-3">
+          <h4 className="text-sm font-semibold text-gray-900">
+            Full Time Doctors on the Rolls of the Hospital/Daycare Centre
+          </h4>
+          <ContextualHelpLink
+            slug="india-staff-quality-and-contacts-guide"
+            label="Staffing & quality requirements guide"
+            className="mt-0!"
+          />
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div>
             <label className={labelClass}>

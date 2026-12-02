@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, Info } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
+import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 import { SERVICE_AVAILABILITY_OPTIONS } from "../../../config/indiaGicConfig";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../ui/hover-card";
 
@@ -390,10 +391,17 @@ export function InfraDetailsForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-500">
-          Hover over the <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-50 text-[#1976D2] border border-blue-200 text-[10px] font-bold align-middle">i</span> icons to view formatting &amp; measurement guidelines.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <p className="text-xs text-gray-500">
+            Hover over the <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-50 text-[#1976D2] border border-blue-200 text-[10px] font-bold align-middle">i</span> icons to view formatting &amp; measurement guidelines.
+          </p>
+          <ContextualHelpLink
+            slug="india-infrastructure-ratios-and-bed-norms"
+            label="Bed ratios & area guide"
+            className="mt-0!"
+          />
+        </div>
         <button
           type="button"
           onClick={toggleAllSections}

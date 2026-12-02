@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2, ChevronDown, Copy, Landmark, UserCheck } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
+import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 
 interface HospitalContactDetailsFormProps {
   initialData?: any;
@@ -263,6 +264,10 @@ export function HospitalContactDetailsForm({
             <p className="text-xs text-gray-500">
               {completedCount} of {CONTACT_ROLES.length} roles completed
             </p>
+            <ContextualHelpLink
+              slug="india-staff-quality-and-contacts-guide"
+              label="Contact roles & bank account guide"
+            />
           </div>
         </div>
         <div className="flex items-center gap-2.5">

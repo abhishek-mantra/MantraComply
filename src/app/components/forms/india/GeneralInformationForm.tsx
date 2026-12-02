@@ -9,8 +9,10 @@ import {
   ChevronDown,
   Search,
   CheckCircle2,
+  ExternalLink,
 } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
+import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 import {
   INDIA_STATES,
   LICENSING_LAWS,
@@ -342,6 +344,22 @@ export function GeneralInformationForm({
               className={inputClass}
             />
             <p className="text-[11px] text-gray-500 mt-1">Numeric text — exactly 13 digits</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <ContextualHelpLink
+                slug="how-to-apply-for-rohini-id"
+                label="How to apply for a ROHINI ID"
+                className="mt-0!"
+              />
+              <a
+                href="https://rohini.iib.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#1976D2] hover:underline"
+              >
+                <span>IIB ROHINI Portal (rohini.iib.gov.in)</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           </div>
 
           {/* Does a GIC account with this Rohini ID already exist? */}
@@ -917,6 +935,10 @@ export function GeneralInformationForm({
               <p className="text-xs text-gray-500 mt-0.5">
                 Ayushman Bharat Digital Mission (ABDM) registry identification
               </p>
+              <ContextualHelpLink
+                slug="india-hfr-nabh-and-licensing-guide"
+                label="HFR, NABH & state licensing guide"
+              />
             </div>
 
             <div className="inline-flex p-1 bg-white rounded-xl border border-gray-200 shrink-0">

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Upload, X, ChevronDown, CheckCircle2, FileText } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
+import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 import {
   INSURANCE_COMPANIES,
   MANDATORY_DOCUMENTS,
@@ -294,9 +295,16 @@ export function DocumentationForm({
 
       {/* Mandatory Documents */}
       <div>
-        <h3 className="text-base font-semibold text-gray-900 mb-1">
-          Mandatory Documents <span className="text-red-500">*</span>
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <h3 className="text-base font-semibold text-gray-900">
+            Mandatory Documents <span className="text-red-500">*</span>
+          </h3>
+          <ContextualHelpLink
+            slug="india-mandatory-documents-checklist"
+            label="View mandatory documents & format guide"
+            className="mt-0!"
+          />
+        </div>
         <p className="text-xs text-gray-500 mb-4">
           All documents in this section are required for verification and compliance.
         </p>

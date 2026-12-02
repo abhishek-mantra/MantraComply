@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
+import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 import { MEDICAL_SPECIALTIES } from "../../../config/indiaGicConfig";
 
 interface SpecialtiesOfferedFormProps {
@@ -152,6 +153,10 @@ export function SpecialtiesOfferedForm({
             <p className="text-xs text-gray-500 mt-0.5">
               Select all medical specialties offered by your facility from the list below.
             </p>
+            <ContextualHelpLink
+              slug="india-staff-quality-and-contacts-guide"
+              label="Medical specialties & eligibility guide"
+            />
           </div>
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-[#1976D2] border border-blue-200 shrink-0">
             {selectedSpecialties.length} / {MEDICAL_SPECIALTIES.length} selected

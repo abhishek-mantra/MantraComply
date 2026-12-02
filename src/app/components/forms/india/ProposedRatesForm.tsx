@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { IndiaFormButtons } from "./IndiaFormButtons";
+import { ContextualHelpLink } from "../../shared/ContextualHelpLink";
 import {
   GIC_PACKAGE_PROCEDURES,
   GIC_SURGERY_GRADES,
@@ -180,6 +181,10 @@ export function ProposedRatesForm({
           <li>Do not leave any cell blank; enter 0 if a procedure is not applicable.</li>
           <li>Check all inclusions and exclusions carefully before entering rates.</li>
         </ul>
+        <ContextualHelpLink
+          slug="india-gic-proposed-rates-and-packages"
+          label="How L1–L4 inclusions, package rates & room tiers work"
+        />
       </div>
 
       {/* Level Types Table (Collapsible) */}
